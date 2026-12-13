@@ -9,9 +9,15 @@ A small, dependency-free (Python 3 standard library + one HTML file) live dashbo
 - whole-machine CPU / RAM from Vast's machine telemetry archive, plus an estimated whole-system power figure
 - a price-vs-market chart for your GPU model
 
-![dashboard](docs/dashboard.png)
+**Desktop, full page:**
 
-*(Screenshot shows the GPU and history panels only, with identifying and financial details left out.)*
+![Dashboard on desktop, full page](docs/dashboard-desktop.png)
+
+**Mobile width (430 px):**
+
+<img src="docs/dashboard-mobile.png" alt="Dashboard at mobile width" width="430">
+
+*Screenshots of a live 4x RTX PRO 6000 rig. The hostname, IP and machine ID in the collapsed "Vast.ai machine" panel are replaced with placeholders.*
 
 It was written for one specific build (a single 4-GPU workstation host), so it is not very flexible.
 Fork it and tweak it. Things that are specific to that build and easy to change:
