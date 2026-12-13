@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#0e1116;--card:#171b22;--fg:#e6e9ef;--mut:#8b93a1;--ok:#3fb950;--warn:#d29922;--hot:#f85149;--pw:#58a6ff;--bar:#262c36;--c0:#58a6ff;--c1:#f0883e;--c2:#3fb950;--c3:#bc8cff}
+@media(prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--fg:#1c2128;--mut:#667085;--bar:#e3e6eb}}
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:var(--bg);color:var(--fg);font:15px system-ui,-apple-system,sans-serif}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-size:17px;margin:0;font-weight:600}
+h1 .dim{color:var(--mut);font-weight:400;font-size:13px}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+#vast{background:var(--card);border-radius:20px;padding:3px 9px;font-size:11px;white-space:nowrap}
+#vast .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:5px;vertical-align:1px}
+#vast.on .dot{background:var(--ok)}#vast.off .dot{background:var(--hot)}
+#g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.c{background:var(--card);border-radius:10px;padding:12px;min-width:0}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.c h2{margin:0;font-size:14px;font-weight:600}
+.n{color:var(--mut);font-size:11px;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big{display:flex;justify-content:space-between;align-items:baseline;margin-top:5px}
+.big b{font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big b small{font-size:11px;font-weight:400;color:var(--mut);margin-left:1px}
+.big span{color:var(--mut);font-size:11px}
+.bar{height:5px;background:var(--bar);border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;width:0;transition:width .4s}
+svg.spark{display:block;width:100%;height:32px;margin-top:3px}
+.stale{opacity:.45}
+.slot{font-size:9px;letter-spacing:.04em;padding:2px 5px;border-radius:4px;font-weight:600;white-space:nowrap}
+.slot.rent{background:rgba(63,185,80,.16);color:var(--ok)}
+.slot.free{background:rgba(139,147,161,.16);color:var(--mut)}
+.sec{font-size:15px;margin:20px 0 8px}
+#hist,#hist-power,#hist-total{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.hc{background:var(--card);border-radius:10px;padding:14px;position:relative}.hc h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.hc .avg{color:var(--mut);font-size:11px;font-weight:500;text-align:right}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--mut);font-weight:400}.lg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.hc svg.ch{width:100%;height:auto;margin:0;display:block}.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--bar);border-radius:6px;padding:6px 8px;font-size:12px;display:none;white-space:nowrap;z-index:2}
+.tip b{display:block;margin-bottom:2px;color:var(--mut);font-weight:500}.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.ax{fill:var(--mut);font-size:10px}.gl{stroke:var(--bar);stroke-width:1}
+.mc{margin-top:10px;background:var(--card);border-radius:10px;padding:0 12px}
+.mc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;font-size:12px;color:var(--mut)}
+.mc summary::-webkit-details-marker{display:none}
+.mc summary .tag{color:var(--fg);font-weight:600;font-size:13px}
+.mc summary .hint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc[open] summary{padding-bottom:6px}
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px 14px;padding:2px 0 12px;font-size:12px}
+.mi{min-width:0}
+.mi .k{display:block;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1px}
+.mi .v{font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi.wide{grid-column:1/-1}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px;font-size:11px}
+.chip{background:var(--bar);border-radius:4px;padding:2px 6px;color:var(--mut);font-variant-numeric:tabular-nums}
+.chip b{color:var(--fg);font-weight:600}
+.mrev{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 0 12px}
+.rev{background:var(--bg);border-radius:8px;padding:8px 10px}
+.rev .k{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.rev .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.rev .s{font-size:10px;color:var(--mut)}
+.avgwrap{background:var(--card);border-radius:10px;padding:14px;overflow-x:auto}
+table.avg{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.avg caption{text-align:left;font-weight:600;font-size:14px;padding-bottom:8px}
+table.avg th,table.avg td{padding:6px 8px;border-bottom:1px solid var(--bar);white-space:nowrap;text-align:right}
+table.avg th:first-child,table.avg td:first-child{text-align:left}
+table.avg tbody tr:last-child td{border-bottom:0}
+table.avg .tot{font-weight:700}
+.note{color:var(--mut);font-size:11px;margin-top:8px}
+.sysrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sysc{background:var(--card);border-radius:10px;padding:12px;min-width:0}
+.sysc h2{margin:0;font-size:14px;font-weight:600}
+.sysc .time{color:var(--mut);font-size:10px;text-align:right}
+.sysc .big b{font-size:26px}
+.sysc .sub{color:var(--mut);font-size:11px;line-height:1.4;margin-top:4px;font-variant-numeric:tabular-nums}
+.sec .dim{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin:8px 0}
+.kpi{background:var(--card);border-radius:10px;padding:10px 12px;min-width:0}
+.kpi .k{color:var(--mut);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.kpi .v{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.kpi .v small{font-size:12px;font-weight:500;color:var(--mut)}
+.kpi .s{color:var(--mut);font-size:11px;margin-top:3px;line-height:1.35}
+.kpi .v.ok{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip.warn{background:rgba(210,153,34,.16);color:var(--warn)}
+.rentbox{background:var(--card);border-radius:10px;padding:12px;margin:0 0 4px;overflow-x:auto}
+.rentbox:empty,.chips:empty{display:none}
+.rentbox h2{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+table.rent{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.rent th,table.rent td{padding:5px 8px;border-bottom:1px solid var(--bar);text-align:right;white-space:nowrap}
+table.rent th:first-child,table.rent td:first-child{text-align:left}
+table.rent th{color:var(--mut);font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+table.rent .run{color:var(--ok);font-weight:650}
+table.rent .free{color:var(--mut)}
+#perf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+#perf .wide{grid-column:1/-1}
+.stripbox{display:flex;gap:1px;height:26px}
+.stripbox i{flex:1 1 0;min-width:0;display:block}
+.striplab{display:flex;justify-content:space-between;color:var(--mut);font-size:10px;margin-top:4px}
+.note.tight{margin:8px 0 0}
+@media(max-width:620px){
+ body{padding:8px 8px max(10px,env(safe-area-inset-bottom));font-size:14px}
+ .head{margin-bottom:6px;gap:3px}
+ h1{font-size:14px}
+ h1 .dim{font-size:11px}
+ .meta{font-size:10px;gap:6px}
+ #vast{font-size:10px;padding:2px 7px}
+ #g{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .c{padding:8px;border-radius:8px}
+ .c h2{font-size:12px}
+ .n{font-size:9px;margin:1px 0 2px}
+ .big{margin-top:2px}
+ .big b{font-size:20px}
+ .big b small{font-size:9px}
+ .big span{font-size:9px}
+ .bar{height:3px;margin-top:2px}
+ svg.spark{display:none}
+ .slot{font-size:8px;padding:1px 4px}
+ .sec{font-size:12px;margin:12px 0 6px}
+ .hc{padding:10px}
+ .hc h3{font-size:12px;margin-bottom:4px}
+ .hc .avg{font-size:10px;flex-basis:100%;text-align:left}
+ .lg{font-size:10px;gap:8px}
+ .mc{padding:0 9px;margin-top:8px}
+ .mc summary{font-size:10px;padding:8px 0}
+ .mc summary .tag{font-size:12px}
+ .mrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;font-size:10.5px}
+ .mi .v{font-size:10.5px;white-space:normal}
+ .mi .k{font-size:9px}
+ .mrev{gap:6px}
+ .rev{padding:7px 8px}
+ .rev .v{font-size:16px}
+ .rev .s{font-size:9px}
+ .avgwrap{padding:10px}
+ table.avg{font-size:11px}
+ table.avg th,table.avg td{padding:5px 6px}
+ .sysrow{grid-template-columns:1fr}
+ .sysc{padding:10px}
+ .sysc h2{font-size:12px}
+ .sysc .big b{font-size:20px}
+ .sysc .sub{font-size:10px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .kpi{padding:8px}
+ .kpi .v{font-size:18px}
+ .kpi .s{font-size:10px}
+ #perf{grid-template-columns:1fr}
+ .sec .dim{display:block;margin:2px 0 0}
+ table.rent{font-size:11px}
+}
+</style></head><body>
+<div class="head">
+  <h1>__TITLE__ <span class="dim" id="gpu-sub"></span></h1>
+  <div class="meta"><span id="st">connecting…</span><span id="vast" class="pill"><i class="dot"></i>vast.ai …</span></div>
+</div>
+<div id="kpis" class="kpis"></div>
+<div id="chips" class="chips"></div>
+<div id="rentbox" class="rentbox"></div>
+<h2 class="sec">Rig performance <span class="dim">UTC days · 100% = every GPU rented all day</span></h2>
+<div id="perf">
+  <div class="hc" id="earn-chart"><h3><span>Earnings per day · 14 d</span><span class="lg"><span><i style="background:var(--c0)"></i>GPU</span><span><i style="background:var(--c3)"></i>storage</span><span><i style="background:var(--c2)"></i>bandwidth</span></span></h3><svg class="ch" viewBox="0 0 640 220"></svg></div>
+  <div class="hc" id="occ-chart"><h3><span>Utilization per day · 14 d</span><span class="avg" id="occ-avg"></span></h3><svg class="ch" viewBox="0 0 640 220"></svg></div>
+  <div class="hc wide" id="rel-chart"><h3><span>Reliability · 30 d</span><span class="avg" id="rel-avg"></span></h3><svg class="ch" viewBox="0 0 640 200"></svg></div>
+  <div class="hc wide" id="px-chart"><h3><span>Our price vs market · 7 d</span><span class="lg"><span><i style="background:var(--c1)"></i>rented median</span><span><i style="background:var(--c0)"></i>rented p10</span><span><i style="background:var(--ok)"></i>our listed</span><span><i style="background:var(--c2)"></i>our running</span></span></h3><svg class="ch" viewBox="0 0 640 200"></svg></div>
+  <div class="hc wide" id="strip-card"><h3><span>Last 48 h</span><span class="lg"><span><i style="background:#3a4150"></i>free</span><span><i style="background:var(--ok)"></i>all GPUs rented</span></span></h3><div id="strip" class="stripbox"></div><div class="striplab" id="strip-lab"></div></div>
+</div>
+<p class="note" id="perf-note"></p>
+<div id="g"></div>
+<details class="mc" id="mc">
+  <summary><span class="tag">Vast.ai machine</span><span class="hint" id="mc-hint">…</span></summary>
+  <div class="mrow" id="mc-spec"></div>
+  <div class="mchips" id="mc-chips"></div>
+  <div class="mrev" id="mc-rev"></div>
+</details>
+<h2 class="sec">Temperature history</h2>
+<div id="hist"></div>
+<h2 class="sec">Power history</h2>
+<div id="hist-power"></div>
+<h2 class="sec">Total power</h2>
+<div id="hist-total"></div>
+<h2 class="sec">Averages</h2>
+<div class="avgwrap"><table class="avg" id="avgs">
+<caption>Power and temperature averages</caption>
+<thead><tr><th>Sensor</th><th>4h avg</th><th>24h avg</th><th>7d avg</th><th>Unit</th></tr></thead>
+<tbody></tbody>
+</table><div class="note" id="avg-note">Total power excludes samples missing any GPU. The 7-day view populates as data accumulates.</div></div>
+<h2 class="sec">Whole system</h2>
+<div class="sysrow" id="sys"></div>
+<div class="note">CPU/RAM are Vast machine telemetry. Whole-system power is estimated because no wall-power channel is exposed.</div>
+<script>
+const H=90,hist={};let last=0,VAST={ok:false},PERF=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=t=>t>=85?'var(--hot)':t>=75?'var(--warn)':'var(--ok)';
+function spark(a,max,c){if(a.length<2)return'';const p=a.map((v,i)=>`${i/(H-1)*100},${31-Math.min(v/max,1)*29}`).join(' ');return`<svg class="spark" viewBox="0 0 100 32" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
+function badge(i){if(!VAST.ok)return'';const r=(VAST.slots||[]).includes(i);return`<span class="slot ${r?'rent':'free'}">${r?'RENTED':'FREE'}</span>`}
+function vastText(v){
+ if(!v||!v.ok)return 'vast.ai — '+(v&&v.error?v.error:'offline');
+ const rate=v.rent?v.rent.run_hr:(v.earn_hour||0);
+ return `vast.ai ${v.rented}/${v.num_gpus} rented · ${money(rate)}/hr now`;
+}
+function money(n){return '$'+Number(n||0).toFixed(2)}
+function renderMachine(v){
+ const hint=document.getElementById('mc-hint'),spec=document.getElementById('mc-spec'),
+       chips=document.getElementById('mc-chips'),rev=document.getElementById('mc-rev');
+ if(!v||!v.ok){hint.textContent='unavailable';spec.innerHTML='';chips.innerHTML='';rev.innerHTML='';return}
+ const rp=v.rent_price_gpu??v.price_gpu;
+ hint.textContent=`${v.hostname||''} · rented ${money(rp)}/GPU/hr`;
+ const kv=(k,val,wide)=>(val===undefined||val===null||val==='')?'':`<div class="mi${wide?' wide':''}"><span class="k">${esc(k)}</span><span class="v">${esc(val)}</span></div>`;
+ const until=v.end_date?new Date(v.end_date*1000).toLocaleDateString([],{month:'short',day:'2-digit',year:'numeric'}):null;
+ spec.innerHTML=[
+  kv('Name',v.hostname),kv('ID',v.machine_id),
+  kv('Reliability',(v.reliability||0).toFixed(2)+'%'),kv('Verification',v.verification),
+  kv('IP',v.ip),kv('Location',v.geo),
+  kv('VM',v.vm?'Enabled':'Disabled'),kv('Volumes',v.vol_gb>0?v.vol_gb+' GB':'Unlisted'),
+  kv('Max CUDA',v.cuda),kv('TFLOPS',v.flops),
+  kv('VRAM',v.vram+' GB'),kv('GPU mem BW',v.gpu_bw+' GB/s'),
+  kv('Ports',v.ports),kv('Network',`${v.net_up} Mbps ↑ / ${v.inet_down} Mbps ↓`),
+  kv('CPU',v.cpu,true),kv('Cores',`${Math.floor(v.cores/(v.num_gpus||1))} / ${v.cores} CPU`),kv('RAM',`${Math.floor(v.ram/(v.num_gpus||1))} / ${Math.round(v.ram)} GB`),
+  kv('Disk',v.disk,true),kv('Disk BW',v.disk_bw+' MB/s'),kv('Disk used',`${Math.round(v.disk_alloc)} / ${Math.round(v.disk_total)} GB`),
+  kv('Motherboard',v.mobo,true),kv('PCIe',`${Number(v.pci_gen).toFixed(1)} · ${v.lanes}x · ${v.pcie_bw} GB/s`),
+  kv('GPU temp',v.gpu_temp+' °C'),kv('Min GPU',v.min_gpu),
+  kv('Listed price',money(v.price_gpu)+'/GPU/hr'),kv('Rented at',money(rp)+'/GPU/hr'),
+  kv('Listed until',until)
+ ].join('');
+ const r=v.running||{},s=v.stored||{};
+ chips.innerHTML=`<span class="chip">Occ: <b>${esc((v.occ||[]).join(' ')||'—')}</b></span>`+
+  `<span class="chip">#Running D:<b>${r.d||0}</b> I:<b>${r.i||0}</b> R:<b>${r.r||0}</b></span>`+
+  `<span class="chip">#Stored D:<b>${s.d||0}</b> I:<b>${s.i||0}</b> R:<b>${s.r||0}</b></span>`+
+  `<span class="chip">Avg earnings <b>${money(v.earn_hour)}/hr</b> · <b>${money(v.earn_day)}/day</b></span>`;
+ rev.innerHTML=`<div class="rev"><div class="k">Revenue last hour</div><div class="v">${money(v.rev_hour)}</div><div class="s">${money(v.rev_hour_gpu)} per GPU</div></div>`+
+  `<div class="rev"><div class="k">Revenue last 24h</div><div class="v">${money(v.rev_day)}</div><div class="s">${money(v.rev_day_gpu)} per GPU</div></div>`;
+}
+function renderSystem(s){
+ const el=document.getElementById('sys');
+ if(!s?.ok){
+  el.innerHTML=`<div class="sysc"><div class="ct"><h2>System telemetry</h2><span class="time">unavailable</span></div><div class="big"><span>Waiting</span><b>—</b></div><div class="sub">${esc(s?.error||'Collecting Vast telemetry…')}</div></div>`;
+  return;
+ }
+ const n=(v,d=1)=>v==null?'–':v.toFixed(d);
+ const ageMin=Math.max(0,Math.round((Date.now()/1000-s.ts)/60));
+ const age=ageMin<60?ageMin+' min':Math.floor(ageMin/60)+'h '+ageMin%60+'m';
+ const when=new Date(s.ts*1000).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const stamp=`${when} · ${age} old`;
+ const cpuColor=s.cpu_util>=90?'var(--hot)':s.cpu_util>=70?'var(--warn)':'var(--ok)';
+ el.innerHTML=`
+ <div class="sysc">
+  <div class="ct"><h2>CPU</h2><span class="time">${stamp}</span></div>
+  <div class="big"><span>Busy</span><b style="color:${cpuColor}">${n(s.cpu_util,1)}<small>%</small></b></div>
+  <div class="bar"><i style="width:${s.cpu_util||0}%;background:${cpuColor}"></i></div>
+  <div class="sub">User ${n(s.cpu_user)}% · System ${n(s.cpu_system)}% · I/O wait ${n(s.cpu_iowait)}% · Steal ${n(s.cpu_steal)}% · Idle ${n(s.cpu_idle)}%</div>
+  <div class="sub">Load 1m ${n(s.load_1m)} · ${n(s.proc_count,0)} processes</div>
+ </div>
+ <div class="sysc">
+  <div class="ct"><h2>RAM</h2><span class="time">${stamp}</span></div>
+  <div class="big"><span>Used</span><b>${n(s.ram_used_gib,0)}<small>/ ${n(s.ram_total_gib,0)} GiB</small></b></div>
+  <div class="bar"><i style="width:${s.ram_used_pct||0}%;background:var(--pw)"></i></div>
+  <div class="sub">${n(s.ram_used_pct)}% used · ${n(s.ram_available_gib,0)} GiB available · ${n(s.ram_free_gib,0)} GiB free</div>
+  <div class="sub">Cache ${n(s.ram_cached_gib,0)} GiB · Buffers ${n(s.ram_buffers_gib,0)} GiB · Swap ${n(s.swap_total_gib,0)} GiB total</div>
+ </div>
+ <div class="sysc">
+  <div class="ct"><h2>Whole-system power</h2><span class="time">estimated</span></div>
+  <div class="big"><span>Draw</span><b>~${n(s.power_est_w,0)}<small> W</small></b></div>
+  <div class="bar"><i style="width:${Math.min(100,(s.power_est_w||0)/14)}%;background:var(--pw)"></i></div>
+  <div class="sub">GPUs ${n(s.gpu_power_w,0)} W + CPU est. ${n(s.cpu_power_est_w,0)} W + platform 120 W</div>
+  <div class="sub">Measured GPU draw; CPU/platform model is an estimate, not wall power.</div>
+ </div>`;
+}
+function render(d){
+ last=Date.now();VAST=d.vast||{ok:false};
+ const ve=document.getElementById('vast');
+ ve.className=VAST.ok?'pill on':'pill off';
+ ve.innerHTML=`<i class="dot"></i>${esc(vastText(VAST))}`;
+ ve.title=VAST.ok?`machine ${VAST.machine_id} ${VAST.hostname||''} · slots ${(VAST.slots||[]).join(', ')||'none'} · ${(VAST.rental_types||[]).join(', ')}`:(VAST.error||'');
+ renderMachine(VAST);
+ renderSystem(d.system);
+ if(d.gpus&&d.gpus.length){const sb=document.getElementById('gpu-sub');if(sb)sb.textContent=d.gpus.length+'× '+d.gpus[0].name.replace('NVIDIA ','')}
+ renderBusiness();
+ if(!d.gpus.length){document.getElementById('st').textContent=d.error?('rig: '+d.error):'waiting for rig…';return}
+ const el=document.getElementById('g');
+ if(!el.children.length)d.gpus.forEach(g=>{el.insertAdjacentHTML('beforeend',`<div class="c" id="c${g.index}"></div>`)});
+ let tot=0;
+ d.gpus.forEach(g=>{
+  tot+=g.power||0;
+  const h=hist[g.index]??={p:[],t:[]};h.p.push(g.power);h.t.push(g.temp);
+  if(h.p.length>H){h.p.shift();h.t.shift()}
+  const lim=g.power_limit||300;
+  document.getElementById('c'+g.index).innerHTML=`<div class="ct"><h2>GPU ${g.index}</h2>${badge(g.index)}</div>
+  <div class="n">${esc(g.name.replace('NVIDIA ',''))} · util ${g.util}% · fan ${g.fan}%</div>
+  <div class="n">${gpuRate(g.index)}</div>
+  <div class="big"><span>Temp</span><b style="color:${col(g.temp)}">${g.temp.toFixed(0)}<small>°C</small></b></div><div class="bar"><i style="width:${g.temp}%;background:${col(g.temp)}"></i></div>${spark(h.t,100,col(g.temp))}
+  <div class="big"><span>Power</span><b>${g.power.toFixed(0)}<small>W</small></b></div><div class="bar"><i style="width:${g.power/lim*100}%;background:var(--pw)"></i></div>${spark(h.p,lim,'var(--pw)')}`;
+ });
+ document.getElementById('st').textContent=d.error?('rig: '+d.error):`live · total ${tot.toFixed(0)} W · ${new Date().toLocaleTimeString()}`;
+ el.classList.toggle('stale',!!d.error);
+}
+function gpuRate(i){
+ const g=(VAST.rent&&VAST.rent.gpus||[]).find(x=>x.slot===i);
+ if(!g||g.state!=='running') return 'not rented';
+ const disk=g.disk_gb?` · ${Math.round(g.disk_gb)} GB disk`:'';
+ return `rented ${money(g.gpu_dph)}/hr${disk}`;
+}
+function kpi(k,v,s,cls){return `<div class="kpi"><div class="k">${k}</div><div class="v${cls?' '+cls:''}">${v}</div><div class="s">${s||''}</div></div>`}
+function renderBusiness(){
+ const r=VAST.rent, s=PERF&&PERF.ok?PERF.summary:null, m=PERF&&PERF.market;
+ const el=document.getElementById('kpis');
+ if(!el) return;
+ if(!r){el.innerHTML=kpi('Run rate','…','waiting for Vast'); return}
+ const occ7=s&&s.occ_7d!=null?s.occ_7d.toFixed(0)+'%':'…';
+ const rel30=s&&s.rel_30d!=null?`30d avg ${s.rel_30d.toFixed(1)}%`:'';
+ el.innerHTML=[
+  kpi('Run rate', `${money(r.run_hr)}<small>/hr</small>`, `GPU ${money(r.gpu_hr)} · storage ${money(r.storage_hr)} · other ${money(r.other_hr)}`, 'ok'),
+  kpi('Rented now', `${r.rented_gpus}/${r.num_gpus}`, `${(r.occ_now??0).toFixed(0)}% of the rig · ${r.running_n} running`),
+  kpi('Earnings', s?money(s.earn_today):'…', s?`today so far · 7d ${money(s.earn_7d)} · 30d ${money(s.earn_30d)}`:'loading daily earnings'),
+  kpi('Utilization', occ7, s&&s.occ_today!=null?`7 complete days · today so far ${(s.occ_today).toFixed(0)}%`:'7 complete days · 100% = full rig'),
+  kpi('Reliability', `${(VAST.reliability||0).toFixed(1)}%`, rel30?`Vast score · ${rel30}`:'Vast score'),
+  kpi('GPU rate', r.running_gpu_dph!=null?`${money(r.running_gpu_dph)}<small>/hr</small>`:'—', `running avg · listed ${money(VAST.price_gpu)}${m&&m.rented_median!=null?` · market ${money(m.rented_median)}`:''}`),
+  kpi('Stored', String(r.stored_n), `${money(r.storage_held_hr)}/hr on disk · GPUs released`),
+  kpi('Vast trailing', `${money(VAST.earn_hour)}<small>/hr</small>`, `${money(VAST.earn_day)} reported over the last 24h`)
+ ].join('');
+ const box=document.getElementById('rentbox');
+ const gpuRows=r.gpus.map(g=>{
+  const on=g.state==='running';
+  return `<tr><td>GPU ${g.slot}</td><td class="${on?'run':'free'}">${on?'RUNNING':'FREE'}</td><td>${on?money(g.gpu_dph)+'/hr':'—'}</td><td>${g.disk_gb?Math.round(g.disk_gb)+' GB':'—'}</td><td>${on&&g.storage_hr?money(g.storage_hr)+'/hr':'—'}</td></tr>`;
+ }).join('');
+ const held=(r.stored||[]).map(s=>`<tr><td>Stored ${s.slots&&s.slots.length?('GPU '+s.slots.join(', ')):((s.num_gpus||'?')+' GPU')}</td><td class="free">STOPPED</td><td>${money(s.gpu_dph)}/hr when running</td><td>${Math.round(s.disk_gb||0)} GB</td><td>${money(s.storage_hr)}/hr</td></tr>`).join('');
+ box.innerHTML=`<h2><span>Running and stored</span><span class="avg">${money(r.run_hr)}/hr now</span></h2><table class="rent"><thead><tr><th></th><th>State</th><th>GPU price</th><th>Disk</th><th>Disk rate</th></tr></thead><tbody>${gpuRows}${held}</tbody></table><div class="note tight">Stopped jobs keep their disk and do not hold a GPU. The run rate adds the live GPU price, disk, and whatever bandwidth Vast is billing on these contracts.</div>`;
+ const chips=[];
+ if(m&&r.running_gpu_dph!=null&&m.rented_p10!=null&&r.running_gpu_dph<m.rented_p10)
+  chips.push(`<span class="chip warn">Running GPU rate ${money(r.running_gpu_dph)}/hr is below the market p10 ${money(m.rented_p10)}</span>`);
+ if(m&&m.rented_median!=null)
+  chips.push(`<span class="chip">Listed ${money(VAST.price_gpu)}/hr · market rented median ${money(m.rented_median)}/hr${m.rented_p90!=null?` · p90 ${money(m.rented_p90)}`:''}</span>`);
+ if(s&&s.realized_gpu_hr_7d!=null)
+  chips.push(`<span class="chip">Realized GPU ${money(s.realized_gpu_hr_7d)}/hr over ${s.gpu_hours_7d.toFixed(0)} GPU-hours in the last 7 full days</span>`);
+ document.getElementById('chips').innerHTML=chips.join('');
+}
+function md(date){const p=date.split('-'); return `${+p[1]}/${+p[2]}`}
+function niceMax(max){if(!(max>0)) return 1; const p=Math.pow(10,Math.floor(Math.log10(max))); const n=max/p; const f=n<=1?1:n<=2?2:n<=5?5:10; return f*p}
+function drawBars(svg, rows, opt){
+ const W=640,H=220,M={l:46,r:8,t:16,b:26};
+ if(!rows.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">collecting…</text>`; return}
+ const hi=opt.hi!=null?opt.hi:niceMax(Math.max(...rows.map(r=>r.total), 0));
+ const n=rows.length, gap=n>20?2:5, inner=W-M.l-M.r, bw=Math.max(2,(inner-gap*(n-1))/n);
+ const x=i=>M.l+i*(bw+gap), y=v=>M.t+(1-v/(hi||1))*(H-M.t-M.b), base=y(0);
+ let o='';
+ for(let i=0;i<=4;i++){const v=hi*i/4; o+=`<line class="gl" x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${M.l-4}" y="${y(v)+3}" text-anchor="end">${opt.tick(v)}</text>`}
+ rows.forEach((r,i)=>{
+  let acc=0;
+  (r.parts||[]).forEach(p=>{if(!(p.v>0)) return; const top=y(acc+p.v), bot=y(acc); o+=`<rect x="${x(i).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,bot-top).toFixed(1)}" fill="${p.color}"/>`; acc+=p.v});
+  if(r.top&&y(r.total)>12) o+=`<text class="ax" x="${(x(i)+bw/2).toFixed(1)}" y="${(y(r.total)-3).toFixed(1)}" text-anchor="middle">${esc(r.top)}</text>`;
+  if(n<=16 || i%2===0) o+=`<text class="ax" x="${(x(i)+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(r.label)}</text>`;
+  o+=`<rect x="${x(i).toFixed(1)}" y="${M.t}" width="${bw.toFixed(1)}" height="${base-M.t}" fill="transparent"><title>${esc(r.tip)}</title></rect>`;
+ });
+ svg.innerHTML=o;
+}
+function drawLines(svg, series, opt){
+ const W=640,H=200,M={l:46,r:10,t:12,b:24};
+ const pts=series.flatMap(s=>s.pts);
+ const vals=pts.map(p=>p.v).filter(v=>v!=null);
+ if(!vals.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">collecting…</text>`; return}
+ let lo=Math.min(...vals), hi=Math.max(...vals);
+ if(opt.lo!=null) lo=Math.min(lo, opt.lo);
+ if(opt.hi!=null) hi=Math.max(hi, opt.hi);
+ const pad=Math.max(opt.pad||0, (hi-lo)*0.12 || 0.05);
+ lo-=pad; hi+=pad;
+ if(opt.floor!=null && Math.min(...vals)>=opt.floor) lo=opt.floor;
+ const t0=Math.min(...pts.map(p=>p.t)), t1=Math.max(...pts.map(p=>p.t));
+ const x=t=>M.l+(t-t0)/Math.max(1,t1-t0)*(W-M.l-M.r);
+ const y=v=>M.t+(1-(v-lo)/(hi-lo||1))*(H-M.t-M.b);
+ let o='';
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4; o+=`<line class="gl" x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${M.l-4}" y="${y(v)+3}" text-anchor="end">${opt.tick(v)}</text>`}
+ const first=new Date(t0*1000), last=new Date(t1*1000);
+ const lab=d=>d.toLocaleDateString([],{month:'short',day:'numeric'});
+ o+=`<text class="ax" x="${M.l}" y="${H-6}">${lab(first)}</text><text class="ax" x="${W-M.r}" y="${H-6}" text-anchor="end">${lab(last)}</text>`;
+ series.forEach(s=>{
+  if(s.flat){const v=s.flat; if(v==null||v<lo||v>hi) return; o+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}" stroke="${s.color}" stroke-width="1.4" stroke-dasharray="5 4"/>`; return}
+  let d=''; s.pts.forEach((p,i)=>{if(p.v==null){d+=' '; return} d+=`${d&&s.pts[i-1]&&s.pts[i-1].v!=null?'L':'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`});
+  o+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="1.6"/>`;
+ });
+ svg.innerHTML=o;
+}
+function mixHex(a,b,t){
+ const p=(h,i)=>parseInt(h.slice(1+i*2,3+i*2),16);
+ const c=i=>Math.round(p(a,i)*(1-t)+p(b,i)*t).toString(16).padStart(2,'0');
+ return '#'+c(0)+c(1)+c(2);
+}
+function occColor(pct){
+ if(pct==null) return '#6b3030';
+ if(pct<=0) return '#3a4150';
+ return mixHex('#3a4150','#3fb950', Math.max(0,Math.min(1,pct/100)));
+}
+function drawPerf(){
+ if(!PERF||!PERF.ok) return;
+ const days=PERF.days||[];
+ const last14=days.slice(-14);
+ drawBars(document.querySelector('#earn-chart svg'), last14.map(d=>({
+  label:md(d.date)+(d.partial?'*':''), total:d.total,
+  top:d.total>=10?'$'+Math.round(d.total):'',
+  parts:[{v:d.gpu,color:'var(--c0)'},{v:d.storage,color:'var(--c3)'},{v:d.bandwidth,color:'var(--c2)'}],
+  tip:`${d.date}${d.partial?' so far':''}: GPU ${money(d.gpu)} · storage ${money(d.storage)} · bandwidth ${money(d.bandwidth)} · total ${money(d.total)}`
+ })), {tick:v=>'$'+Math.round(v)});
+ const occRows=last14.filter(d=>d.occ!=null);
+ drawBars(document.querySelector('#occ-chart svg'), last14.map(d=>({
+  label:md(d.date)+(d.partial?'*':''), total:d.occ||0,
+  top:d.occ==null?'':Math.round(d.occ)+'%',
+  parts:d.occ==null?[]:[{v:d.occ, color:d.occ>=80?'var(--ok)':d.occ>=40?'var(--warn)':'#8b93a1'}],
+  tip:`${d.date}${d.partial?' so far':''}: ${d.occ==null?'no rental history':d.occ.toFixed(1)+'% of the rig'}${d.gpu_hours!=null?` · ${d.gpu_hours.toFixed(1)} GPU-hours`:''}${d.occ_source==='containers'?' · container estimate':''}`
+ })), {hi:100, tick:v=>Math.round(v)+'%'});
+ const occEl=document.getElementById('occ-avg');
+ if(PERF.summary&&PERF.summary.occ_7d!=null) occEl.textContent=`7d ${PERF.summary.occ_7d.toFixed(0)}%`+(occRows.length<last14.length?' · some days still filling':'');
+ const rel=days.filter(d=>d.reliability!=null);
+ drawLines(document.querySelector('#rel-chart svg'), [{color:'var(--ok)', pts:rel.map(d=>({t:d.day*86400, v:d.reliability}))}], {tick:v=>v.toFixed(1)+'%', hi:100, pad:0.4});
+ const relEl=document.getElementById('rel-avg');
+ if(PERF.summary&&PERF.summary.rel_30d!=null) relEl.textContent=`30d avg ${PERF.summary.rel_30d.toFixed(2)}% · today is left off until the UTC day closes`;
+ const px=PERF.price||[], m=PERF.market||{};
+ const series=[
+  {color:'var(--c1)', pts:px.filter(p=>p.rented_median!=null).map(p=>({t:p.t,v:p.rented_median}))},
+  {color:'var(--c0)', pts:px.filter(p=>p.rented_p10!=null).map(p=>({t:p.t,v:p.rented_p10}))}
+ ];
+ if(m.listed!=null) series.push({color:'var(--ok)', flat:Number(m.listed), pts:px.length?[{t:px[0].t,v:Number(m.listed)}]:[]});
+ if(m.running_gpu_dph!=null) series.push({color:'var(--c2)', flat:Number(m.running_gpu_dph), pts:px.length?[{t:px[0].t,v:Number(m.running_gpu_dph)}]:[]});
+ drawLines(document.querySelector('#px-chart svg'), series, {tick:v=>'$'+v.toFixed(2), pad:0.03});
+ const strip=document.getElementById('strip'), lab=document.getElementById('strip-lab');
+ const tl=PERF.timeline||[];
+ strip.innerHTML=tl.map(p=>{
+  const pct=p.rented==null?null:100*p.rented/Math.max(1,p.n);
+  const when=new Date(p.t*1000).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const txt=pct==null?'no data':`${p.rented.toFixed(1)}/${p.n} GPUs · ${Math.round(pct)}%`;
+  return `<i style="background:${occColor(pct)}" title="${esc(when+' · '+txt)}"></i>`;
+ }).join('');
+ if(tl.length){
+  const f=t=>new Date(t*1000).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  lab.innerHTML=`<span>${f(tl[0].t)}</span><span>${f(tl[Math.floor(tl.length/2)].t)}</span><span>${f(tl[tl.length-1].t)}</span>`;
+ }
+ document.getElementById('perf-note').textContent=PERF.note||'';
+}
+async function loadPerf(){
+ try{
+  const d=await (await fetch('api/performance')).json();
+  if(!d.ok){document.getElementById('perf-note').textContent=d.error||'loading history…'; setTimeout(loadPerf, 4000); return}
+  PERF=d; drawPerf(); renderBusiness();
+ }catch(e){document.getElementById('perf-note').textContent='history unavailable, retrying…'; setTimeout(loadPerf, 8000)}
+}
+loadPerf(); setInterval(loadPerf, 60000);
+const es=new EventSource('api/stream');es.onmessage=e=>{render(JSON.parse(e.data))};
+es.onerror=()=>document.getElementById('st').textContent='disconnected, retrying…';
+setInterval(()=>{if(last&&Date.now()-last>5000)document.getElementById('g').classList.add('stale')},2000);
+
+const W=640,Hh=230,M={l:56,r:10,t:10,b:22};
+const hcards=[
+ {h:4,tick:3600,id:'temp4',group:'hist',title:'Temperature · Last 4 hours',metric:'temp',unit:'°C',legend:'gpu'},
+ {h:24,tick:4*3600,id:'temp24',group:'hist',title:'Temperature · Last 24 hours',metric:'temp',unit:'°C',legend:'gpu'},
+ {h:4,tick:3600,id:'power4',group:'hist-power',title:'Power per GPU · Last 4 hours',metric:'power',unit:' W',legend:'gpu'},
+ {h:24,tick:4*3600,id:'power24',group:'hist-power',title:'Power per GPU · Last 24 hours',metric:'power',unit:' W',legend:'gpu'},
+ {h:168,tick:24*3600,id:'power168',group:'hist-power',title:'Power per GPU · Last 7 days',metric:'power',unit:' W',legend:'gpu'},
+ {h:4,tick:3600,id:'total4',group:'hist-total',title:'Total power · Last 4 hours',metric:'power_total',unit:' W',legend:'total'},
+ {h:24,tick:4*3600,id:'total24',group:'hist-total',title:'Total power · Last 24 hours',metric:'power_total',unit:' W',legend:'total'},
+ {h:168,tick:24*3600,id:'total168',group:'hist-total',title:'Total power · Last 7 days',metric:'power_total',unit:' W',legend:'total'}
+];
+for(const el of ['hist','hist-power','hist-total'])document.getElementById(el).innerHTML=hcards.filter(c=>c.group===el).map(c=>`<div class="hc" id="${c.id}"><h3><span>${c.title}</span><span class="avg" id="${c.id}-avg"></span><span class="lg">${c.legend==='gpu'?[0,1,2,3].map(i=>`<span><i style="background:var(--c${i})"></i>GPU ${i}</span>`).join(''):'<span><i style="background:var(--c0)"></i>Total</span>'}</span></h3><svg class="ch" viewBox="0 0 ${W} ${Hh}"></svg><div class="tip"></div></div>`).join('');
+const fmt=t=>new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const fmtTick=(c,t)=>c.h>=168?new Date(t*1000).toLocaleDateString([],{month:'short',day:'numeric'}):fmt(t);
+const fmtDT=t=>new Date(t*1000).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+function seriesFor(c,d){return c.metric==='power_total'?(d.power_total?[d.power_total]:[]):(d[c.metric]||[])}
+function avgFor(c,d,i){const s=d.stats?.[String(c.h)];if(!s)return null;return c.metric==='power_total'?s.power_total:(s[c.metric]?.[i]??null)}
+function chart(c,d){
+ const card=document.getElementById(c.id),svg=card.querySelector('svg'),tip=card.querySelector('.tip'),avgEl=card.querySelector('.avg');
+ const S=seriesFor(c,d);
+ const vals=S.flat().filter(v=>v!=null);
+ const avgs=S.map((s,i)=>avgFor(c,d,i));
+ avgEl.textContent=avgs.some(v=>v!=null)?'avg '+avgs.map((v,i)=>v==null?'–':(`${c.metric==='power_total'?'Total':'GPU '+i} ${v.toFixed(1)}${c.unit}`)).join(' · '):'';
+ if(!vals.length){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" class="ax">collecting data…</text>`;return}
+ let lo,hi,step;
+ if(c.metric==='temp'){
+  lo=Math.max(0,Math.floor(Math.min(...vals)/5)*5-5);hi=Math.ceil(Math.max(...vals)/5)*5+5;if(hi-lo<20)hi=lo+20;step=10;
+ } else {
+  lo=Math.max(0,Math.floor(Math.min(...vals)/50)*50-50);hi=Math.ceil(Math.max(...vals)/50)*50+50;if(hi-lo<100)hi=lo+100;step=hi-lo>800?100:50;
+ }
+ const n=S[0].length,x=i=>M.l+i/(n-1)*(W-M.l-M.r),y=v=>M.t+(1-(v-lo)/(hi-lo))*(Hh-M.t-M.b);let o='';
+ const ys=[];for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)ys.push(v);
+ ys.forEach(v=>o+=`<line class="gl" x1="${M.l}" x2="${W-M.r}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${M.l-5}" y="${y(v)+3}" text-anchor="end">${v}${c.metric==='temp'?'°':' W'}</text>`);
+ const first=Math.ceil(d.t0/c.tick)*c.tick;for(let t=first;t<=d.t1;t+=c.tick){const i=(t-d.t0)/d.step;o+=`<text class="ax" x="${x(i)}" y="${Hh-6}" text-anchor="middle">${fmtTick(c,t)}</text>`}
+ S.forEach((s,g)=>{let p='';s.forEach((v,i)=>{p+=v==null?'':`${p&&s[i-1]!=null?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`});o+=`<path d="${p}" fill="none" stroke="var(--c${g})" stroke-width="1.6" stroke-linejoin="round"/>`});
+ S.forEach((s,g)=>{const a=avgs[g];if(a!=null&&a>=lo&&a<=hi)o+=`<line x1="${M.l}" x2="${W-M.r}" y1="${y(a)}" y2="${y(a)}" stroke="var(--c${g})" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7"/>`});
+ o+=`<line id="${c.id}x" class="gl" y1="${M.t}" y2="${Hh-M.b}" style="display:none;stroke:var(--mut)"/><rect x="${M.l}" y="${M.t}" width="${W-M.l-M.r}" height="${Hh-M.t-M.b}" fill="transparent"/>`;svg.innerHTML=o;
+ const rect=svg.querySelector('rect'),xl=svg.querySelector('#'+c.id+'x');
+ const name=g=>c.metric==='power_total'?'Total':'GPU '+g;
+ rect.onmousemove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,i=Math.max(0,Math.min(n-1,Math.round((px-M.l)/(W-M.l-M.r)*(n-1))));
+  xl.setAttribute('x1',x(i));xl.setAttribute('x2',x(i));xl.style.display='';
+  tip.innerHTML=`<b>${fmtDT(d.t0+i*d.step)}</b>`+S.map((s,g)=>`<div><i style="background:var(--c${g})"></i>${name(g)}: ${s[i]==null?'–':s[i].toFixed(1)+c.unit} <span class="dim">avg ${avgs[g]==null?'–':avgs[g].toFixed(1)+c.unit}</span></div>`).join('');
+  tip.style.display='block';const cb=card.getBoundingClientRect();let l=e.clientX-cb.left+14;if(l>cb.width-150)l=e.clientX-cb.left-150;tip.style.left=l+'px';tip.style.top=(e.clientY-cb.top-20)+'px'};
+ rect.onmouseleave=()=>{tip.style.display='none';xl.style.display='none'}}
+function renderAvgs(stats){
+ if(!stats)return;
+ const tb=document.querySelector('#avgs tbody');
+ const v=x=>x==null?'–':x.toFixed(1);
+ const row=(label,vals,unit,total=false)=>`<tr${total?' class="tot"':''}><td>${label}</td>${vals.map(x=>`<td>${v(x)}</td>`).join('')}<td>${unit}</td></tr>`;
+ let body='';
+ for(let i=0;i<4;i++)body+=row(`GPU ${i} temperature`,[4,24,168].map(k=>stats[String(k)]?.temp?.[i]),'°C');
+ for(let i=0;i<4;i++)body+=row(`GPU ${i} power`,[4,24,168].map(k=>stats[String(k)]?.power?.[i]),'W');
+ body+=row('Total power',[4,24,168].map(k=>stats[String(k)]?.power_total),'W',true);
+ tb.innerHTML=body;
+}
+async function loadHist(){
+ const responses=await Promise.all(hcards.map(async c=>{try{const r=await fetch(`api/history?hours=${c.h}&points=${c.h>=168?480:240}`);return {c,d:await r.json()}}catch(e){return {c,d:null}}}));
+ for(const x of responses)if(x.d)chart(x.c,x.d);
+ const d=responses.find(x=>x.c.h===168)?.d;
+ if(d?.stats){renderAvgs(d.stats);document.getElementById('avg-note').textContent=`Total averages include ${d.stats['168']?.samples||0} complete four-GPU samples in the last 7 days. Weekly data populates as history accumulates.`}
+}
+loadHist();setInterval(loadHist,60000);
+</script></body></html>

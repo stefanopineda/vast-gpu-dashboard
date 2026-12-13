@@ -1,0 +1,15 @@
+[Unit]
+Description=Vast.ai GPU dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/opt/vast-gpu-dashboard/.env
+WorkingDirectory=/opt/vast-gpu-dashboard
+ExecStart=/usr/bin/python3 /opt/vast-gpu-dashboard/gpu_dash.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+
